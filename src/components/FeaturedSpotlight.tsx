@@ -1,26 +1,48 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { topics } from '../data/content'
+import { useStill } from './motion'
+import SmartLink from './SmartLink'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-export default function FeaturedSpotlight() {
-  const [index, setIndex] = useState(0)
+export type SpotlightItem = {
+  code?: string
+  eyebrow?: string
+  title: string
+  blurb: string
+  cta?: string
+  href: string
+  /** Resolved image URL. */
+  image?: string
+}
+
+export default function FeaturedSpotlight({
+  items = topics,
+  intervalMs = 5500,
+}: {
+  items?: SpotlightItem[]
+  intervalMs?: number
+}) {
+  const [current, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const reduce = useReducedMotion()
-  const active = topics[index]
+  const reduce = useStill()
+  const count = items.length
+  const index = count ? current % count : 0
+  const active = items[index]
 
   useEffect(() => {
-    if (paused || reduce) return
+    if (paused || reduce || count < 2) return
     const id = window.setInterval(() => {
-      setIndex((i) => (i + 1) % topics.length)
-    }, 5500)
+      setIndex((i) => (i + 1) % count)
+    }, Math.max(1500, intervalMs))
     return () => window.clearInterval(id)
-  }, [paused, reduce])
+  }, [paused, reduce, count, intervalMs])
+
+  if (!active) return null
 
   const go = (next: number) => {
-    setIndex((next + topics.length) % topics.length)
+    setIndex((next + count) % count)
   }
 
   return (
@@ -39,7 +61,7 @@ export default function FeaturedSpotlight() {
 
           <AnimatePresence mode="wait">
             <motion.article
-              key={active.code}
+              key={active.code ?? `${index}-${active.title}`}
               className="spotlight__card"
               initial={reduce ? false : { opacity: 0, y: 28, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -53,13 +75,13 @@ export default function FeaturedSpotlight() {
                 </p>
                 <h2 className="spotlight__title">{active.title}</h2>
                 <p className="spotlight__blurb">{active.blurb}</p>
-                <Link className="btn btn--primary spotlight__cta" to={active.href}>
-                  {active.cta}
-                </Link>
+                <SmartLink className="btn btn--primary spotlight__cta" href={active.href}>
+                  {active.cta || 'ดูรายละเอียด'}
+                </SmartLink>
               </div>
 
               <div className="spotlight__media" aria-hidden>
-                <img src={active.image} alt="" />
+                {active.image && <img src={active.image} alt="" />}
                 <div className="spotlight__glow" />
               </div>
             </motion.article>
@@ -75,9 +97,9 @@ export default function FeaturedSpotlight() {
               ‹
             </button>
             <div className="spotlight__dots" role="tablist" aria-label="Topics">
-              {topics.map((topic, i) => (
+              {items.map((topic, i) => (
                 <button
-                  key={topic.code}
+                  key={`${i}-${topic.title}`}
                   type="button"
                   role="tab"
                   aria-selected={i === index}

@@ -6,9 +6,17 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion'
+import { useIsEditing } from '../lib/editing'
 
 export type Drift = 'up' | 'left' | 'right' | 'scale'
 export const ease = [0.22, 1, 0.36, 1] as const
+
+/** Reduced motion, or inside the page editor: render content in its final state. */
+export function useStill() {
+  const reduce = useReducedMotion()
+  const editing = useIsEditing()
+  return Boolean(reduce) || editing
+}
 
 export function SectionReveal({
   children,
@@ -19,7 +27,7 @@ export function SectionReveal({
   className?: string
   id?: string
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useStill()
   return (
     <motion.section
       id={id}
@@ -48,7 +56,7 @@ export function Reveal({
   drift?: Drift
   delay?: number
 }) {
-  const reduce = useReducedMotion()
+  const reduce = useStill()
   const hidden =
     drift === 'left'
       ? { opacity: 0, x: -56, y: 18 }
@@ -95,7 +103,7 @@ export function ScrollBox({
   axis?: 'x' | 'y'
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
+  const reduce = useStill()
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start end', 'end start'],
