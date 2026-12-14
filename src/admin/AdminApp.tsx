@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, RequireAdmin } from '../lib/auth'
+import '../styles/cms.css'
 import '../styles/admin.css'
 import AdminLayout from './AdminLayout'
 import Login from './Login'
+import PostEditor from './PostEditor'
 import PostsList from './PostsList'
 
 function useNoIndex() {
@@ -36,6 +38,8 @@ export default function AdminApp() {
         >
           <Route index element={<Navigate to="posts" replace />} />
           <Route path="posts" element={<PostsList />} />
+          {/* "new" and ids share one route so creating a post keeps the editor mounted */}
+          <Route path="posts/:id" element={<PostEditor />} />
           <Route path="*" element={<Navigate to="posts" replace />} />
         </Route>
       </Routes>
