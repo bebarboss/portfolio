@@ -51,3 +51,14 @@
 - **CSS ใหม่ของ block** อยู่ที่ `src/styles/blocks.css` ส่วน editor อยู่ใน `src/styles/admin.css` CSS ของเว็บเข้า iframe ของ Puck ผ่าน `iframe.syncHostStyles` และใช้ `no-external.css` ของ Puck (ไม่โหลดฟอนต์ Inter จาก CDN)
 - **`usePuckPage(slug, Fallback, mainClassName)`** อยู่ที่ `src/blocks/usePuckPage.tsx` เปิดใช้เฉพาะ `home` (`editablePages` ใน `src/blocks/pageData.ts`)
 
+## Phase 4
+
+- **about, skills, contact ลากวางได้** ด้วย `usePuckPage` ตัวเดียวกับ Home ค่าเริ่มต้นของแต่ละหน้าคือ `PageHero` + block ของ section เดิม (`About`, `Skills`, `Contact`) มี test ยืนยันว่า HTML ตรงกับหน้าเดิมทุกตัวอักษร (`src/blocks/blocks.test.tsx`)
+- **block ใหม่ `About` และ `Contact`** ข้อมูลยังมาจาก `content.ts` (เหมือน `Skills`/`Certs`) แก้ได้เฉพาะสิ่งที่เคย hard-code ในหน้า: ตัวเลข stat ของ About และการซ่อน/แสดงอัลบั้มรูป Contact ไม่มี field (เบอร์/อีเมลแก้ใน `content.ts` ที่เดียว)
+- **ข้อความหัวหน้า (eyebrow/title/lead) ของ about/skills/contact ย้ายไป `pageHeroes` ใน `content.ts`** ใช้ทั้งหน้าเดิมและค่าเริ่มต้นของ layout จะได้ไม่ซ้ำสองที่ stat ของ About ย้ายไป `aboutStats` เช่นกัน
+- **หน้า `/admin/pages`** แสดงทุกหน้าที่แก้ได้พร้อมสถานะ (หน้าเดิม / Draft / Published) แทนการลิงก์ตรงไป `home`
+- **หน้า 404** (`src/pages/NotFound.tsx`) อยู่ใน `Layout` ใช้หน้าตา `page-hero` เดิม ใส่ `noindex` และ title `404 · NAVARIT` ใช้ทั้ง route ที่ไม่มีอยู่และ `/projects/<slug>` ที่ไม่พบ (เดิม redirect ไป `/projects`) ไม่มี status code 404 จริงเพราะเป็น SPA
+- **SPA fallback ทำทั้ง Vercel และ Netlify** เพราะ repo ยังไม่ระบุว่า deploy ที่ไหน (`vercel.json`, `public/_redirects`) และใส่ `X-Robots-Tag: noindex` ให้ `/admin/*` ที่ระดับ HTTP ด้วย
+- **ไม่ทำ prerender `/projects/:slug`** (ตัวเลือกในสเปก) ต้องเพิ่มขั้น build ที่ดึงข้อมูลจาก Supabase และ SSR ของ framer-motion/router เกินขอบเขตงานนี้ meta title/description ยังตั้งฝั่ง client ด้วย `useDocumentMeta`
+- **ภาพหน้าจอแอดมินใน `docs/screenshots/`** ถ่ายจาก dev server กับ Supabase จำลอง (ข้อมูลตัวอย่าง อีเมล `admin@example.com`) เก็บเป็น WebP เพื่อไม่ให้ repo ใหญ่
+

@@ -91,18 +91,27 @@ npx tsx scripts/migrate-projects.ts
 
 ทดลองก่อนได้ด้วย `npm run migrate:projects -- --dry-run` (ไม่ต้องมี key)
 
-## 9. แก้หน้า Home แบบลากวาง (Phase 3)
+## 9. แก้หน้าแบบลากวาง (Phase 3–4)
 
-เปิด `/admin/pages/home` (เมนู **Pages**)
+เมนู **Pages** (`/admin/pages`) มีหน้า Home, About, Skills, Contact แต่ละหน้าแสดงสถานะ (หน้าเดิม / Draft / Published) กดชื่อหน้าเพื่อเปิด editor
 
-- ครั้งแรกจะเห็นหน้า Home เดิม (Hero + Topic banner 6 อัน) ถ้ายังไม่เคย publish หน้าเว็บจริงยังใช้หน้าเดิมจากโค้ด
+- ครั้งแรกจะเห็นหน้าเดิม (Home = Hero + Topic banner 6 อัน, หน้าอื่น = Page hero + section ของหน้านั้น) ถ้ายังไม่เคย publish หน้าเว็บจริงยังใช้หน้าเดิมจากโค้ด
 - ลาก block จากแถบซ้ายลงหน้า คลิก block เพื่อแก้ค่าที่แถบขวา ปุ่มบน block ใช้ Duplicate / Delete ลากเรียงลำดับได้ทั้งในหน้าและใน **Outline**
 - **Columns** มีช่อง 2–3 คอลัมน์ ลาก block อื่นลงไปในแต่ละคอลัมน์ได้
 - field รูป: อัปโหลด (ขึ้น `media/pages/home/…`), วาง URL หรือเลือกรูปที่มากับเว็บ
 - **Save draft** เก็บลง `pages.draft` หน้าเว็บจริงยังไม่เปลี่ยน · **Publish** เอาไปแสดงบน `/` · **Discard draft** ทิ้ง draft แล้วกลับไปเป็นเวอร์ชันที่ publish อยู่
-- ถ้าอยากกลับไปใช้หน้า Home เดิมจากโค้ด ลบแถวนี้ใน Supabase: `delete from public.pages where slug = 'home';`
+- ถ้าอยากกลับไปใช้หน้าเดิมจากโค้ด ลบแถวของหน้านั้นใน Supabase เช่น `delete from public.pages where slug = 'about';`
 
-## 10. คำสั่งที่ใช้บ่อย
+## 10. Deploy
+
+เว็บเป็น SPA ทุก path ต้องได้ `index.html` (ไม่งั้นเปิด `/admin` หรือ `/projects/slip-bot` ตรงๆ จะเจอ 404 ของโฮสต์) มีไฟล์ให้ทั้งสองแบบแล้ว
+
+- **Vercel**: `vercel.json` (rewrite ทุก path ไป `index.html` และใส่ `X-Robots-Tag: noindex` ให้ `/admin/*`)
+- **Netlify**: `public/_redirects` และ `public/_headers` (ถูก copy เข้า `dist/` ตอน build)
+
+ตั้ง `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL` ในหน้า Environment Variables ของโฮสต์ (ห้ามใส่ `SUPABASE_SERVICE_ROLE_KEY`) แล้วเพิ่ม `https://<โดเมน>/admin` ใน Redirect URLs ของ Supabase Auth (ข้อ 6)
+
+## 11. คำสั่งที่ใช้บ่อย
 
 | คำสั่ง | ทำอะไร |
 |---|---|
