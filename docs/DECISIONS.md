@@ -31,3 +31,23 @@
 - **GIF/SVG อัปโหลดตามเดิม** ไม่แปลงเป็น WebP (canvas จะทำให้ GIF หยุดเคลื่อนไหว)
 - **สคริปต์ย้ายข้อมูล** import `content.ts` ผ่าน Node module hook (`scripts/image-loader.mjs`) ที่แปลง `import x from '*.png'` เป็น path ของไฟล์จริง รูปเก็บที่ `posts/{id}/cover-{file}` และ `posts/{id}/workflow-{file}` (ชื่อคงที่ + upsert แทน `{timestamp}-` เพื่อให้รันซ้ำแล้วไม่เกิดไฟล์ซ้ำ) และอัปโหลดไฟล์ต้นฉบับโดยไม่ย่อ มี `--dry-run`
 - **`npm test` เรียกผ่าน `scripts/test.mjs`** บน Windows ถ้า cwd ขึ้นต้นด้วยไดรฟ์ตัวเล็ก (`e:\`) Vitest จะโหลดตัวเองซ้ำสองชุดแล้วทุก suite พัง สคริปต์นี้เปลี่ยนเป็นตัวใหญ่ก่อนรัน
+
+## Phase 3
+
+- **Puck `@puckeditor/core` 0.24** (ชื่อแพ็กเกจใหม่ของ `@measured/puck`) หน้าเว็บสาธารณะใช้ `Render` จาก `@puckeditor/core/rsc` ซึ่งไม่มีตัว editor ส่วน `<Puck>` และ CSS ของมันอยู่ใน chunk แอดมินเท่านั้น (ตรวจ `dist/assets/index-*.js` แล้วไม่มี editor, Tiptap, ProseMirror, dnd-kit)
+- **RichText block เก็บเป็น Tiptap JSON** และ render ด้วย `PostContent` ตัวเดียวกับโพสต์ แก้ใน sidebar ด้วย `TiptapEditor` ตัวเดียวกับหน้าโพสต์ (โหลดแบบ lazy) ไม่ใช้ field `richtext` ของ Puck เพราะต้องโหลด Tiptap ตอน render หน้าเว็บ
+- **custom field (รูป, rich text) เป็น lazy import** จาก `src/admin/puck/*` config ที่หน้าเว็บ import จึงมีแค่ stub
+- **รูปที่มากับเว็บเก็บเป็น `asset:<key>`** (เช่น `asset:topic/about`) แล้วแปลงเป็น URL ตอน render (`src/lib/assets.ts`) เพราะชื่อไฟล์จาก Vite มี hash ที่เปลี่ยนทุก build ถ้าเก็บ URL ตรงๆ ในฐานข้อมูล รูปจะเสียหลัง deploy ใหม่
+- **ใน editor ปิดทั้ง parallax, reveal-on-scroll และ autoplay ของ spotlight** (`EditingContext` จาก `puck.isEditing`) ไม่ใช่แค่ parallax เพราะ reveal ใน iframe ทำให้ block ค้างที่ opacity 0 ระหว่างลาก
+- **Publish = copy ข้อมูลใน editor ไป `published` และล้าง `draft` เป็น null** (สองค่านี้เท่ากันแล้ว) editor เปิดด้วย `draft ?? published ?? defaultHomeData`
+- **ปุ่ม Save draft / Publish / Discard อยู่ในแถบของเราเหนือ Puck** และซ่อนปุ่ม Publish ในตัวของ Puck (override `headerActions`) Discard ใช้ modal ในหน้า เตือนก่อนปิดแท็บเมื่อมีการแก้ที่ยังไม่บันทึก (เทียบ JSON กับที่บันทึกล่าสุด)
+- **ข้อมูลจากฐานข้อมูลถูกตรวจก่อน render** (`normalizePageData`): ไม่ใช่ข้อมูล Puck → ใช้หน้าเดิม, block ที่ build นี้ไม่รู้จัก (รวมใน slot) ถูกตัดทิ้ง และมี error boundary ถ้า render พังก็กลับไปหน้าเดิม
+- **ระหว่างโหลด `/`** (มี Supabase) แสดง `<main>` ว่างสั้นๆ แทนการโชว์หน้าเดิมก่อนแล้วสลับ เพื่อไม่ให้แอนิเมชันเล่นซ้ำและหน้ากระพริบ ถ้าไม่ได้ตั้ง Supabase จะแสดงหน้าเดิมทันที
+- **`ClassicHome` = หน้า Home เดิม** ประกอบจาก `HomeHero` + `TopicBanner` ตัวเดียวกับที่ block ใช้ มี test ยืนยันว่า `Render` ของ `defaultHomeData` ได้ HTML เท่ากับ `ClassicHome` ทุกตัวอักษร
+- **component ที่แยกออกมา**: `HomeHero`, `TopicBanner`, `SkillsSection`, `CertsSection`, `PostList` (ใช้ทั้งหน้า `/projects` และ `LatestPosts`), `FeaturedSpotlight` รับ `items`/`intervalMs` (ค่าเริ่มต้น = `topics`, 5.5 วิ) หน้าเดิมเรียก component ตัวเดียวกันและ HTML ไม่เปลี่ยน
+- **`heading` ของ Skills/Certs ว่างได้** ว่าง = ไม่มีหัวข้อ (เหมือนหน้าเดิม) มีค่า = `h2.section__title`
+- **LatestPosts layout**: `grid` = 2 คอลัมน์แบบหน้า `/projects`, `list` = คอลัมน์เดียวกว้าง 46rem
+- **ลิงก์ใน block** ผ่าน `SmartLink`: path ในเว็บใช้ router `Link`, http(s) เปิดแท็บใหม่, ค่าที่ไม่ปลอดภัย (`javascript:` ฯลฯ) แสดงเป็นข้อความ
+- **CSS ใหม่ของ block** อยู่ที่ `src/styles/blocks.css` ส่วน editor อยู่ใน `src/styles/admin.css` CSS ของเว็บเข้า iframe ของ Puck ผ่าน `iframe.syncHostStyles` และใช้ `no-external.css` ของ Puck (ไม่โหลดฟอนต์ Inter จาก CDN)
+- **`usePuckPage(slug, Fallback, mainClassName)`** อยู่ที่ `src/blocks/usePuckPage.tsx` เปิดใช้เฉพาะ `home` (`editablePages` ใน `src/blocks/pageData.ts`)
+

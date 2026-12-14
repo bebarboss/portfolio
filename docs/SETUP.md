@@ -91,7 +91,18 @@ npx tsx scripts/migrate-projects.ts
 
 ทดลองก่อนได้ด้วย `npm run migrate:projects -- --dry-run` (ไม่ต้องมี key)
 
-## 9. คำสั่งที่ใช้บ่อย
+## 9. แก้หน้า Home แบบลากวาง (Phase 3)
+
+เปิด `/admin/pages/home` (เมนู **Pages**)
+
+- ครั้งแรกจะเห็นหน้า Home เดิม (Hero + Topic banner 6 อัน) ถ้ายังไม่เคย publish หน้าเว็บจริงยังใช้หน้าเดิมจากโค้ด
+- ลาก block จากแถบซ้ายลงหน้า คลิก block เพื่อแก้ค่าที่แถบขวา ปุ่มบน block ใช้ Duplicate / Delete ลากเรียงลำดับได้ทั้งในหน้าและใน **Outline**
+- **Columns** มีช่อง 2–3 คอลัมน์ ลาก block อื่นลงไปในแต่ละคอลัมน์ได้
+- field รูป: อัปโหลด (ขึ้น `media/pages/home/…`), วาง URL หรือเลือกรูปที่มากับเว็บ
+- **Save draft** เก็บลง `pages.draft` หน้าเว็บจริงยังไม่เปลี่ยน · **Publish** เอาไปแสดงบน `/` · **Discard draft** ทิ้ง draft แล้วกลับไปเป็นเวอร์ชันที่ publish อยู่
+- ถ้าอยากกลับไปใช้หน้า Home เดิมจากโค้ด ลบแถวนี้ใน Supabase: `delete from public.pages where slug = 'home';`
+
+## 10. คำสั่งที่ใช้บ่อย
 
 | คำสั่ง | ทำอะไร |
 |---|---|
