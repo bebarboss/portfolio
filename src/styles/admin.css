@@ -1,0 +1,267 @@
+/* Admin area. Uses the site's theme variables from src/index.css; loaded only in the admin chunk. */
+
+.admin {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--bg-deep);
+}
+
+.admin__sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  height: 100vh;
+  padding: 1.5rem 1.2rem;
+  border-right: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin__label {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.admin__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin__nav a {
+  padding: 0.6rem 0.8rem;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+  border-left: 2px solid transparent;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.admin__nav a:hover {
+  color: var(--cream);
+  background: var(--bg-panel-2);
+}
+
+.admin__nav a.active {
+  color: var(--cream);
+  border-left-color: var(--accent);
+  background: var(--bg-panel);
+}
+
+.admin__account {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.admin__email {
+  font-size: 0.8rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.admin__signout {
+  min-height: 2.4rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+.admin__main {
+  min-width: 0;
+  padding: 2rem clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Full-bleed pages (the Puck editor) drop the padding. */
+.admin__main:has(.admin-page--bleed) {
+  padding: 0;
+}
+
+.admin-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-page__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-gate {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100vh;
+  padding: 2rem;
+  text-align: center;
+  color: var(--cream-dim);
+  background: var(--bg-deep);
+}
+
+.admin-gate__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Login */
+.admin-login {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  background: var(--bg-deep);
+}
+
+.admin-login__card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(26rem, 100%);
+  padding: 2rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+
+.admin-login__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Form controls */
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--cream-dim);
+}
+
+.admin-field > span {
+  font-family: var(--display);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.admin-field input,
+.admin-field textarea,
+.admin-field select,
+.admin-input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--cream);
+  background: var(--bg-deep);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.2s var(--ease);
+}
+
+.admin-field textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.admin-field input:focus,
+.admin-field textarea:focus,
+.admin-field select:focus,
+.admin-input:focus {
+  border-color: var(--accent);
+}
+
+.admin-field__hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.admin-field__error {
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.admin-note {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  color: var(--cream-dim);
+  background: var(--bg-panel-2);
+  border-left: 2px solid var(--line-strong);
+}
+
+.admin-note--error {
+  color: var(--cream);
+  border-left-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--sm {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.72rem;
+}
+
+@media (max-width: 760px) {
+  .admin {
+    grid-template-columns: 1fr;
+  }
+
+  .admin__sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: 1rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .admin__label {
+    display: none;
+  }
+
+  .admin__nav {
+    flex-direction: row;
+  }
+
+  .admin__account {
+    margin-top: 0;
+    margin-left: auto;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .admin__email {
+    display: none;
+  }
+}

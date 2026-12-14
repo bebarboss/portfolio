@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import About from './pages/About'
@@ -9,10 +10,21 @@ import ProjectDetail from './pages/ProjectDetail'
 import Projects from './pages/Projects'
 import Skills from './pages/Skills'
 
+// The admin area (and its editors) loads in its own chunk, so the public bundle stays lean.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route
+          path="admin/*"
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
