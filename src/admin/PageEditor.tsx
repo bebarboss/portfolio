@@ -7,6 +7,8 @@ import {
   defaultPageData,
   isEditableSlug,
   normalizePageData,
+  pagePaths,
+  pageTitles,
   type EditableSlug,
   type PageData,
 } from '../blocks/pageData'
@@ -18,9 +20,6 @@ import type { PageRow } from '../lib/types'
 import ConfirmDialog from './ConfirmDialog'
 import { PageSlugContext } from './puck/context'
 
-const pageLabels: Record<EditableSlug, { title: string; path: string }> = {
-  home: { title: 'Home', path: '/' },
-}
 
 // Our own bar holds Save draft / Publish / Discard, so Puck's built-in publish button goes.
 const overrides: Partial<Overrides> = {
@@ -29,7 +28,7 @@ const overrides: Partial<Overrides> = {
 
 export default function PageEditor() {
   const { slug } = useParams()
-  if (!isEditableSlug(slug)) return <Navigate to="/admin/pages/home" replace />
+  if (!isEditableSlug(slug)) return <Navigate to="/admin/pages" replace />
   return <PageEditorLoader key={slug} slug={slug} />
 }
 
@@ -81,7 +80,7 @@ function PageEditorReady({ slug, initialRow }: { slug: EditableSlug; initialRow:
 
   const dirty = currentJson !== savedJson
   const hasDraft = row?.draft != null
-  const label = pageLabels[slug]
+  const label = { title: pageTitles[slug], path: pagePaths[slug] }
 
   useEffect(() => {
     if (!dirty) return
@@ -149,7 +148,7 @@ function PageEditorReady({ slug, initialRow }: { slug: EditableSlug; initialRow:
     <section className="admin-page admin-page--bleed page-editor">
       <header className="page-editor__bar">
         <div className="page-editor__title">
-          <p className="admin__label">Page</p>
+          <Link className="admin__label" to="/admin/pages">← Pages</Link>
           <h1>{label.title}</h1>
           <span className={`badge${status.cls}`}>{status.text}</span>
         </div>

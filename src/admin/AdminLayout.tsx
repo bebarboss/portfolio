@@ -15,7 +15,7 @@ export default function AdminLayout() {
         <p className="admin__label">Admin</p>
         <nav className="admin__nav" aria-label="Admin">
           <NavLink to="/admin/posts">Posts</NavLink>
-          <NavLink to="/admin/pages/home">Pages</NavLink>
+          <NavLink to="/admin/pages">Pages</NavLink>
         </nav>
         <div className="admin__account">
           <span className="admin__email">{email}</span>

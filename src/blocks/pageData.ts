@@ -1,12 +1,12 @@
 import type { ComponentData, Data } from '@puckeditor/core'
-import { topics } from '../data/content'
+import { aboutStats, pageHeroes, topics } from '../data/content'
 import { assetRef } from '../lib/assets'
 import { config, type Blocks } from './puck.config'
 
 export type PageData = Data<Blocks>
 
-/** Pages that can be edited in /admin/pages/:slug. Others come in Phase 4. */
-export const editablePages = ['home'] as const
+/** Pages that can be edited in /admin/pages/:slug, with their public path. */
+export const editablePages = ['home', 'about', 'skills', 'contact'] as const
 export type EditableSlug = (typeof editablePages)[number]
 
 export function isEditableSlug(slug: string | undefined): slug is EditableSlug {
@@ -38,8 +38,46 @@ export function defaultHomeData(): PageData {
   }
 }
 
+export const pageTitles: Record<EditableSlug, string> = {
+  home: 'Home',
+  about: 'About',
+  skills: 'Skills',
+  contact: 'Contact',
+}
+
+export const pagePaths: Record<EditableSlug, string> = {
+  home: '/',
+  about: '/about',
+  skills: '/skills',
+  contact: '/contact',
+}
+
+function pageHeroBlock(slug: keyof typeof pageHeroes): PageData['content'][number] {
+  const h = pageHeroes[slug]
+  return {
+    type: 'PageHero',
+    props: { id: `PageHero-${slug}`, eyebrow: h.eyebrow, title: h.title, lead: h.lead, image: assetRef(`topic${h.href}`) },
+  }
+}
+
+/** Inner pages as blocks: the page hero plus the section that page always had. */
 export const defaultPageData: Record<EditableSlug, () => PageData> = {
   home: defaultHomeData,
+  about: () => ({
+    root: { props: {} },
+    content: [
+      pageHeroBlock('about'),
+      { type: 'About', props: { id: 'About-about', stats: aboutStats.map((s) => ({ ...s })), showGallery: true } },
+    ],
+  }),
+  skills: () => ({
+    root: { props: {} },
+    content: [pageHeroBlock('skills'), { type: 'Skills', props: { id: 'Skills-skills', heading: '' } }],
+  }),
+  contact: () => ({
+    root: { props: {} },
+    content: [pageHeroBlock('contact'), { type: 'Contact', props: { id: 'Contact-contact' } }],
+  }),
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>

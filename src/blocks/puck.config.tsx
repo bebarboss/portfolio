@@ -1,6 +1,8 @@
 import type { ComponentConfig, Config, Slot } from '@puckeditor/core'
 import type { ReactNode } from 'react'
+import AboutSection, { type AboutStat } from '../components/AboutSection'
 import CertsSection from '../components/CertsSection'
+import ContactSection from '../components/ContactSection'
 import FeaturedSpotlight from '../components/FeaturedSpotlight'
 import HomeHero from '../components/HomeHero'
 import PageHero from '../components/PageHero'
@@ -9,7 +11,7 @@ import PostList, { type PostListLayout } from '../components/PostList'
 import SkillsSection from '../components/SkillsSection'
 import SmartLink from '../components/SmartLink'
 import TopicBanner, { type Tone } from '../components/TopicBanner'
-import { profile, topics } from '../data/content'
+import { aboutStats, profile, topics } from '../data/content'
 import { assetRef, resolveImage } from '../lib/assets'
 import { EditingContext } from '../lib/editing'
 import { usePublishedPosts } from '../lib/queries'
@@ -67,6 +69,8 @@ export type ButtonBlock = {
 }
 export type SpacerBlock = { size: 'sm' | 'md' | 'lg' | 'xl' }
 export type HeadingBlock = { heading: string }
+export type AboutBlock = { stats: AboutStat[]; showGallery: boolean }
+export type ContactBlock = Record<string, unknown>
 
 export type Blocks = {
   Hero: HeroBlock
@@ -81,6 +85,8 @@ export type Blocks = {
   Spacer: SpacerBlock
   Skills: HeadingBlock
   Certs: HeadingBlock
+  About: AboutBlock
+  Contact: ContactBlock
 }
 
 export type BlocksConfig = Config<Blocks>
@@ -389,12 +395,47 @@ const CertsConfig: ComponentConfig<HeadingBlock> = {
   render: ({ heading }) => <CertsSection heading={heading} />,
 }
 
+const AboutConfig: ComponentConfig<AboutBlock> = {
+  label: 'About',
+  fields: {
+    stats: {
+      type: 'array',
+      label: 'Stats',
+      arrayFields: { value: text('Value'), label: text('Label') },
+      defaultItemProps: { value: '00', label: 'Label' },
+      getItemSummary: (item) => `${item.value} · ${item.label}`,
+    },
+    showGallery: {
+      type: 'radio',
+      label: 'Photo album',
+      options: options<boolean>([true, 'Show'], [false, 'Hide']),
+    },
+  },
+  defaultProps: { stats: aboutStats, showGallery: true },
+  render: ({ puck, stats, showGallery }) => (
+    <Editing on={puck.isEditing}>
+      <AboutSection stats={stats ?? []} showGallery={showGallery} />
+    </Editing>
+  ),
+}
+
+const ContactConfig: ComponentConfig<ContactBlock> = {
+  label: 'Contact',
+  fields: {},
+  defaultProps: {},
+  render: ({ puck }) => (
+    <Editing on={puck.isEditing}>
+      <ContactSection />
+    </Editing>
+  ),
+}
+
 export const config: BlocksConfig = {
   categories: {
     hero: { title: 'Hero', components: ['Hero', 'PageHero', 'FeaturedSpotlight', 'TopicBanner'] },
     content: { title: 'Content', components: ['RichText', 'Image', 'Button', 'LatestPosts'] },
     layout: { title: 'Layout', components: ['Columns', 'Spacer'] },
-    site: { title: 'Site data', components: ['Skills', 'Certs'] },
+    site: { title: 'Site data', components: ['About', 'Skills', 'Certs', 'Contact'] },
   },
   components: {
     Hero,
@@ -409,6 +450,8 @@ export const config: BlocksConfig = {
     Spacer: SpacerConfig,
     Skills: SkillsConfig,
     Certs: CertsConfig,
+    About: AboutConfig,
+    Contact: ContactConfig,
   },
   root: {
     // No page-level settings (Puck's default root has a "title" field we don't use).

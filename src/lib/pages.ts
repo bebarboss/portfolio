@@ -57,3 +57,12 @@ export async function discardPageDraft(slug: string): Promise<PageRow | null> {
   if (error) throw error
   return (data as PageRow | null) ?? null
 }
+
+/** Admin: every page row (for the pages list). */
+export async function fetchPageRows(): Promise<PageRow[]> {
+  const { data, error } = await requireSupabase()
+    .from('pages')
+    .select('slug, draft, published, updated_at')
+  if (error) throw error
+  return (data as PageRow[]) ?? []
+}

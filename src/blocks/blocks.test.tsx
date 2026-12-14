@@ -8,8 +8,11 @@ vi.mock('../styles/cms.css', () => ({}))
 vi.mock('../styles/blocks.css', () => ({}))
 const { Render } = await import('@puckeditor/core/rsc')
 const { config } = await import('./puck.config')
-const { defaultHomeData, normalizePageData } = await import('./pageData')
+const { defaultHomeData, defaultPageData, normalizePageData } = await import('./pageData')
 const { ClassicHome } = await import('../pages/Home')
+const { ClassicAbout } = await import('../pages/About')
+const { ClassicSkills } = await import('../pages/Skills')
+const { ClassicContact } = await import('../pages/Contact')
 
 function wrap(node: ReactNode) {
   return renderToStaticMarkup(
@@ -28,6 +31,20 @@ describe('page blocks', () => {
     )
     expect(blocks).toBe(wrap(<ClassicHome />))
     expect(blocks.match(/class="topic-banner /g)).toHaveLength(6)
+  })
+
+  it.each([
+    ['about', ClassicAbout],
+    ['skills', ClassicSkills],
+    ['contact', ClassicContact],
+  ] as const)('renders the default %s layout exactly like the original page', (slug, Classic) => {
+    const blocks = wrap(
+      <main>
+        <Render config={config} data={defaultPageData[slug]()} />
+      </main>,
+    )
+    expect(blocks).toBe(wrap(<Classic />))
+    expect(blocks).toContain('page-hero')
   })
 
   it('keeps valid data and drops unknown blocks, including inside slots', () => {

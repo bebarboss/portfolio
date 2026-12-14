@@ -652,3 +652,27 @@ export const topics = [
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug)
 }
+
+/** Stat tiles on /about. */
+export const aboutStats = [
+  { value: '4+', label: 'Years engineering ops' },
+  { value: '07', label: 'Shipped projects' },
+  { value: 'IT', label: 'Career transition focus' },
+]
+
+/** Header copy of the editable inner pages (also the defaults of their page-builder layouts). */
+export const pageHeroes = {
+  about: { eyebrow: '// Profile', title: 'About', lead: profile.summary, href: '/about' },
+  skills: {
+    eyebrow: '// Arsenal',
+    title: 'Skills',
+    lead: 'Data engineering stack, support tooling, and the languages that keep systems moving.',
+    href: '/skills',
+  },
+  contact: {
+    eyebrow: '// Comms',
+    title: 'Contact',
+    lead: 'Open to IT, data, and application support opportunities.',
+    href: '/contact',
+  },
+}

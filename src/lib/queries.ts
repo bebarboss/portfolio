@@ -7,7 +7,7 @@ import {
   fetchPostBySlug,
   fetchPublishedPosts,
 } from './posts'
-import { fetchPageRow, fetchPublishedPage } from './pages'
+import { fetchPageRow, fetchPageRows, fetchPublishedPage } from './pages'
 import { supabase } from './supabase'
 
 export const keys = {
@@ -19,6 +19,7 @@ export const keys = {
   page: (slug: string) => ['pages', slug] as const,
   publishedPage: (slug: string) => ['pages', slug, 'published'] as const,
   pageRow: (slug: string) => ['pages', slug, 'admin'] as const,
+  pageRows: ['pages', 'admin'] as const,
 }
 
 /** Without Supabase the fallback is known up front, so there is no loading state at all. */
@@ -72,4 +73,8 @@ export function usePageRow(slug: string) {
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })
+}
+
+export function usePageRows() {
+  return useQuery({ queryKey: keys.pageRows, queryFn: fetchPageRows })
 }
