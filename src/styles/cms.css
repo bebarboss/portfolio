@@ -1,0 +1,261 @@
+/*
+ * Rich-content elements for posts (PostContent + the Tiptap editor) and CMS loading states.
+ * Builds on the .article__* styles in src/index.css; the editor reuses these via .article__prose.
+ */
+
+.article__heading--sub,
+.article__prose h3 {
+  margin: 0.4rem 0 0;
+  font-family: var(--article);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2vw, 1.32rem);
+  line-height: 1.35;
+  color: #fff;
+}
+
+.article__list,
+.article__prose ul,
+.article__prose ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  font-family: var(--article);
+  font-size: clamp(1.08rem, 1.7vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.8;
+  color: #d8d3cb;
+}
+
+ul.article__list,
+.article__prose ul {
+  list-style: square;
+}
+
+ol.article__list,
+.article__prose ol {
+  list-style: decimal;
+}
+
+.article__list li::marker,
+.article__prose li::marker {
+  color: var(--accent);
+}
+
+.article__list li > p,
+.article__prose li > p {
+  margin: 0;
+}
+
+.article__quote,
+.article__prose blockquote {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.2rem 0 0.2rem 1.2rem;
+  border-left: 3px solid var(--accent);
+}
+
+.article__quote p,
+.article__prose blockquote p {
+  font-style: italic;
+  color: var(--cream);
+}
+
+.article__code,
+.article__prose :not(pre) > code {
+  padding: 0.12em 0.4em;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.86em;
+  color: var(--cream);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+}
+
+.article__link,
+.article__prose a {
+  color: var(--cream);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s var(--ease);
+}
+
+.article__link:hover {
+  color: var(--accent);
+}
+
+.article__pre,
+.article__prose pre {
+  margin: 0;
+  padding: 1.1rem 1.2rem;
+  overflow-x: auto;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--cream);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+
+.article__pre code,
+.article__prose pre code {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+}
+
+.article__rule,
+.article__prose hr {
+  width: 100%;
+  height: 1px;
+  margin: 0.6rem 0;
+  border: 0;
+  background: var(--line-strong);
+}
+
+.article__figure {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.article__figure img,
+.article__prose img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.article__figure figcaption {
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* highlight.js tokens, in the site palette */
+.hljs-comment,
+.hljs-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-type,
+.hljs-meta .hljs-keyword {
+  color: var(--accent);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-template-tag {
+  color: #9fd3a8;
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-template-variable {
+  color: #f2b880;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-function .hljs-title,
+.hljs-title.function_ {
+  color: #8cc8ff;
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-property,
+.hljs-name,
+.hljs-tag {
+  color: #e6c07b;
+}
+
+.hljs-built_in,
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+  color: #d8a8ff;
+}
+
+.hljs-deletion {
+  color: var(--accent);
+}
+
+.hljs-meta {
+  color: var(--cream-dim);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+/* Loading skeletons */
+@keyframes cms-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.skeleton {
+  background: var(--bg-panel);
+  animation: cms-pulse 1.4s var(--ease) infinite;
+}
+
+.skeleton--line {
+  height: 1rem;
+  width: 100%;
+}
+
+.skeleton--title {
+  height: 2.6rem;
+  width: 80%;
+}
+
+.skeleton--media {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.project--skeleton {
+  pointer-events: none;
+}
+
+.project--skeleton .project__media {
+  background: var(--bg-panel);
+  animation: cms-pulse 1.4s var(--ease) infinite;
+}
+
+.project--skeleton .project__main {
+  display: grid;
+  gap: 0.8rem;
+  align-content: center;
+}
+
+.article--skeleton {
+  display: grid;
+  gap: 1.2rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .project--skeleton .project__media {
+    animation: none;
+  }
+}

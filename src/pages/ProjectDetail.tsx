@@ -1,12 +1,23 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import PostContent from '../components/PostContent'
 import { Reveal, SectionReveal } from '../components/motion'
-import { getProject } from '../data/content'
+import { usePost } from '../lib/queries'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
+import '../styles/cms.css'
 
 export default function ProjectDetail() {
   const { slug = '' } = useParams()
-  const project = getProject(slug)
+  const [params] = useSearchParams()
+  const preview = params.get('preview') === '1'
+  const { data: post, isPending } = usePost(slug, preview)
 
-  if (!project) {
+  useDocumentMeta(post ? `${post.title} · NAVARIT` : null, post?.blurb)
+
+  if (isPending) {
+    return <ArticleSkeleton />
+  }
+
+  if (!post) {
     return <Navigate to="/projects" replace />
   }
 
@@ -18,61 +29,67 @@ export default function ProjectDetail() {
             <Link className="article__back" to="/#projects">
               ← กลับหน้าแรก
             </Link>
-            <p className="article__eyebrow">Mission {project.code}</p>
-            <h1 className="article__title">{project.name}</h1>
-            <p className="article__dek">{project.blurb}</p>
-            <ul className="article__tags" aria-label="Stack">
-              {project.stack.map((tech) => (
-                <li key={tech}>{tech}</li>
-              ))}
-            </ul>
+            {(post.code || post.status === 'draft') && (
+              <p className="article__eyebrow">
+                {post.code && `Mission ${post.code}`}
+                {post.status === 'draft' && `${post.code ? ' · ' : ''}Draft preview`}
+              </p>
+            )}
+            <h1 className="article__title">{post.title}</h1>
+            {post.blurb && <p className="article__dek">{post.blurb}</p>}
+            {post.stack.length > 0 && (
+              <ul className="article__tags" aria-label="Stack">
+                {post.stack.map((tech) => (
+                  <li key={tech}>{tech}</li>
+                ))}
+              </ul>
+            )}
           </header>
         </Reveal>
 
-        <Reveal delay={0.05}>
-          <figure className="article__hero">
-            <img src={project.image} alt={`${project.name} preview`} />
-          </figure>
-        </Reveal>
-
-        <Reveal delay={0.07}>
-          <section className="article__workflow" aria-labelledby="workflow-heading">
-            <h2 className="article__heading" id="workflow-heading">
-              Workflow
-            </h2>
-            <figure className="article__workflow-frame">
-              <img
-                src={project.workflow}
-                alt={`${project.name} workflow chart`}
-              />
+        {post.cover_url && (
+          <Reveal delay={0.05}>
+            <figure className="article__hero">
+              <img src={post.cover_url} alt={`${post.title} preview`} />
             </figure>
-          </section>
-        </Reveal>
+          </Reveal>
+        )}
+
+        {post.workflow_url && (
+          <Reveal delay={0.07}>
+            <section className="article__workflow" aria-labelledby="workflow-heading">
+              <h2 className="article__heading" id="workflow-heading">
+                Workflow
+              </h2>
+              <figure className="article__workflow-frame">
+                <img src={post.workflow_url} alt={`${post.title} workflow chart`} />
+              </figure>
+            </section>
+          </Reveal>
+        )}
 
         <Reveal delay={0.08}>
-          <div className="article__body">
-            {project.sections.map((section) => (
-              <section className="article__block" key={section.title}>
-                <h2 className="article__heading">{section.title}</h2>
-                {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </section>
-            ))}
-          </div>
+          <PostContent doc={post.content} />
         </Reveal>
 
         <Reveal delay={0.1}>
           <footer className="article__footer">
             <div className="article__footer-row">
-              <a
-                className="btn btn--primary"
-                href={project.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-              </a>
+              {post.repo_url && (
+                <a className="btn btn--primary" href={post.repo_url} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              )}
+              {post.demo_url && (
+                <a
+                  className={`btn ${post.repo_url ? 'btn--ghost article__ghost' : 'btn--primary'}`}
+                  href={post.demo_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Demo
+                </a>
+              )}
               <Link className="btn btn--ghost article__ghost" to="/projects">
                 All Projects
               </Link>
@@ -80,6 +97,22 @@ export default function ProjectDetail() {
           </footer>
         </Reveal>
       </SectionReveal>
+    </main>
+  )
+}
+
+function ArticleSkeleton() {
+  return (
+    <main className="article-page" aria-busy="true">
+      <div className="article article--skeleton">
+        <div className="article__header">
+          <span className="skeleton skeleton--line" style={{ width: '30%' }} />
+          <span className="skeleton skeleton--title" />
+          <span className="skeleton skeleton--line" />
+          <span className="skeleton skeleton--line" style={{ width: '70%' }} />
+        </div>
+        <span className="skeleton skeleton--media" />
+      </div>
     </main>
   )
 }
