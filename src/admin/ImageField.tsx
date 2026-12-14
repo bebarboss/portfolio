@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { errorMessage } from '../lib/errors'
 
 type Props = {
@@ -7,10 +7,15 @@ type Props = {
   onChange: (url: string | null) => void
   /** Upload and resolve to the public URL. */
   upload: (file: File) => Promise<string>
+  /** URL to show when `value` isn't directly loadable (e.g. an `asset:` reference). */
+  preview?: string
+  /** Extra controls under the buttons. */
+  children?: ReactNode
 }
 
 /** Image picker with preview: upload a file, paste a URL, or clear. */
-export default function ImageField({ label, value, onChange, upload }: Props) {
+export default function ImageField({ label, value, onChange, upload, preview, children }: Props) {
+  const shown = preview ?? value
   const fileRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -31,7 +36,7 @@ export default function ImageField({ label, value, onChange, upload }: Props) {
     <div className="admin-field image-field">
       <span>{label}</span>
       <div
-        className={`image-field__preview${value ? '' : ' is-empty'}`}
+        className={`image-field__preview${shown ? '' : ' is-empty'}`}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
@@ -39,7 +44,7 @@ export default function ImageField({ label, value, onChange, upload }: Props) {
           if (file) void pick(file)
         }}
       >
-        {value ? <img src={value} alt="" /> : <em>ลากรูปมาวาง หรือกดอัปโหลด</em>}
+        {shown ? <img src={shown} alt="" /> : <em>ลากรูปมาวาง หรือกดอัปโหลด</em>}
         {busy && <div className="image-field__busy">กำลังอัปโหลด…</div>}
       </div>
       <div className="image-field__actions">
@@ -68,6 +73,7 @@ export default function ImageField({ label, value, onChange, upload }: Props) {
           if (file) void pick(file)
         }}
       />
+      {children}
       {error && <span className="admin-field__error">{error}</span>}
     </div>
   )

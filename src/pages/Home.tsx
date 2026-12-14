@@ -1,8 +1,10 @@
 import HomeHero from '../components/HomeHero'
 import TopicBanner from '../components/TopicBanner'
 import { profile, topics } from '../data/content'
+import { usePuckPage } from '../blocks/usePuckPage'
 
-export default function Home() {
+/** The original, hard-coded home page: used until a layout is published, or if it fails. */
+export function ClassicHome() {
   return (
     <main className="home">
       <HomeHero
@@ -18,4 +20,8 @@ export default function Home() {
       ))}
     </main>
   )
+}
+
+export default function Home() {
+  return usePuckPage('home', ClassicHome, 'home')
 }
