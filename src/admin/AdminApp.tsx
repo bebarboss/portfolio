@@ -5,6 +5,7 @@ import '../styles/cms.css'
 import '../styles/admin.css'
 import AdminLayout from './AdminLayout'
 import Login from './Login'
+import PageEditor from './PageEditor'
 import PostEditor from './PostEditor'
 import PostsList from './PostsList'
 
@@ -40,6 +41,8 @@ export default function AdminApp() {
           <Route path="posts" element={<PostsList />} />
           {/* "new" and ids share one route so creating a post keeps the editor mounted */}
           <Route path="posts/:id" element={<PostEditor />} />
+          <Route path="pages" element={<Navigate to="home" replace />} />
+          <Route path="pages/:slug" element={<PageEditor />} />
           <Route path="*" element={<Navigate to="posts" replace />} />
         </Route>
       </Routes>
