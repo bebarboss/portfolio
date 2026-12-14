@@ -1,0 +1,23 @@
+/* 404 page: the page-hero look, stretched to fill the screen. */
+.not-found__hero {
+  min-height: 72vh;
+  min-height: 72dvh;
+  display: flex;
+  align-items: center;
+}
+
+.not-found__path {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.9em;
+  color: var(--cream);
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  word-break: break-all;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.6rem;
+}

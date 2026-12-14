@@ -1,9 +1,10 @@
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import PostContent from '../components/PostContent'
 import { Reveal, SectionReveal } from '../components/motion'
 import { usePost } from '../lib/queries'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 import '../styles/cms.css'
+import NotFound from './NotFound'
 
 export default function ProjectDetail() {
   const { slug = '' } = useParams()
@@ -18,7 +19,7 @@ export default function ProjectDetail() {
   }
 
   if (!post) {
-    return <Navigate to="/projects" replace />
+    return <NotFound />
   }
 
   return (
