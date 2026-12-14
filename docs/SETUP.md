@@ -88,3 +88,14 @@ npx tsx scripts/migrate-projects.ts
 ```
 
 สคริปต์อ่าน `.env.local` ใช้ `SUPABASE_SERVICE_ROLE_KEY` อัปโหลดรูปขึ้น `media` และ upsert โพสต์ทั้ง 7 ชิ้นตาม `slug` รันซ้ำได้
+
+ทดลองก่อนได้ด้วย `npm run migrate:projects -- --dry-run` (ไม่ต้องมี key)
+
+## 9. คำสั่งที่ใช้บ่อย
+
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `npm run dev` | รันเว็บ |
+| `npm run lint` / `npm run build` | ต้องผ่านก่อน push |
+| `npm test` | unit test (Vitest) |
+| `npm run migrate:projects` | ย้าย projects จาก `content.ts` เข้า Supabase |
